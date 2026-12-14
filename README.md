@@ -70,13 +70,13 @@ Frogmouth runs on Linux, macOS, and Windows. Frogmouth requires Python **3.8** o
 The easiest way to install Frogmouth is with [pipx](https://pypa.github.io/pipx/) (particularly if you aren't a Python developer).
 
 ```
-pipx install frogmouth
+pipx install git+https://github.com/bgreenblatt/frogmouth
 ```
 
 You can also install Frogmouth with `pip`:
 
 ```
-pip install frogmouth
+pip install git+https://github.com/bgreenblatt/frogmouth
 ```
 
 On systems using Homebrew, you can tap into the Textualize tap and install Frogmouth with `brew`:
@@ -110,6 +110,15 @@ frogmouth gh textualize/textual
 
 This also works with the address bar in the app.
 See the help (<kbd>F1</kbd>) in the app for details.
+
+### In-Document Search (Fork Addition)
+
+This fork adds keyboard-driven text search within the active Markdown document:
+
+- `/` — Open the in-document search dialog
+- `n` — Jump to the next matching block
+- `p` — Jump to the previous matching block
+- `:` — Focus the address bar (omnibox)
 
 ## Follow this project
 

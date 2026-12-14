@@ -13,11 +13,12 @@ from textual.binding import Binding
 from textual.containers import Horizontal
 from textual.events import Paste
 from textual.screen import Screen
-from textual.widgets import Footer, Markdown
+from textual.widgets import Footer, Markdown, MarkdownViewer
 
 from .. import __version__
 from ..data import load_config, load_history, save_config, save_history
 from ..dialogs import ErrorDialog, HelpDialog, InformationDialog, InputDialog
+from ..dialogs.search_dialog import SearchDialog
 from ..utility import (
     build_raw_bitbucket_url,
     build_raw_codeberg_url,
@@ -72,7 +73,7 @@ class Main(Screen[None]):  # pylint:disable=too-many-public-methods
     """
 
     BINDINGS = [
-        Binding("/,:", "omnibox", "Omnibox", show=False),
+        Binding(":", "omnibox", "Omnibox", show=False),
         Binding("ctrl+b", "bookmarks", "", show=False),
         Binding("ctrl+d", "bookmark_this", "", show=False),
         Binding("ctrl+l", "local_files", "", show=False),
@@ -87,6 +88,9 @@ class Main(Screen[None]):  # pylint:disable=too-many-public-methods
         Binding("ctrl+n", "navigation", "Navigation"),
         Binding("ctrl+q", "app.quit", "Quit"),
         Binding("f10", "toggle_theme", "", show=False),
+        Binding("/", "toggle_search", "Search"),
+        Binding("n", "next_match", "Next Match", show=False),
+        Binding("p", "previous_match", "Previous Match", show=False),
     ]
     """The keyboard bindings for the main screen."""
 
@@ -552,3 +556,80 @@ class Main(Screen[None]):  # pylint:disable=too-many-public-methods
     def action_reload(self) -> None:
         """Reload the current document."""
         self.query_one(Viewer).reload()
+
+    def action_toggle_search(self) -> None:
+        """Open the search dialog."""
+        self.app.push_screen(SearchDialog(), self._handle_search)
+
+    def _handle_search(self, query: str | None) -> None:
+        """Find the first matching Markdown block and scroll to it."""
+        if not query:
+            return
+
+        markdown_widget = self.query_one(Markdown)
+        target = query.lower()
+
+        for block in markdown_widget.walk_children():
+            block_text = str(block.render()).lower()
+            if target in block_text:
+                block.scroll_visible(top=True)
+                self.notify(f"Jumped to: {query}")
+                return
+
+        self.notify(f"No matches found for '{query}'", severity="warning")
+        
+    def _handle_search(self, query: str | None) -> None:
+        """Find all matching Markdown blocks and jump to the first one."""
+        if not query:
+            return
+
+        markdown_widget = self.query_one(Markdown)
+        target = query.lower()
+
+        self._search_query = query
+        self._search_matches = [
+            block
+            for block in markdown_widget.walk_children()
+            if target in str(block.render()).lower()
+        ]
+
+        if not self._search_matches:
+            self._match_index = -1
+            self.notify(f"No matches found for '{query}'", severity="warning")
+            return
+
+        self._match_index = 0
+        self._jump_to_match()
+
+    def _jump_to_match(self) -> None:
+        """Scroll to the currently selected match and display match count."""
+        matches = getattr(self, "_search_matches", [])
+        if not matches:
+            return
+
+        block = matches[self._match_index]
+        block.scroll_visible(top=True)
+        self.notify(
+            f"Match {self._match_index + 1}/{len(matches)}: {self._search_query}"
+        )
+
+    def action_next_match(self) -> None:
+        """Jump to the next search match (wraps around)."""
+        matches = getattr(self, "_search_matches", [])
+        if not matches:
+            self.notify("No active search", severity="warning")
+            return
+
+        self._match_index = (self._match_index + 1) % len(matches)
+        self._jump_to_match()
+
+    def action_previous_match(self) -> None:
+        """Jump to the previous search match (wraps around)."""
+        matches = getattr(self, "_search_matches", [])
+        if not matches:
+            self.notify("No active search", severity="warning")
+            return
+
+        self._match_index = (self._match_index - 1) % len(matches)
+        self._jump_to_match()
+        

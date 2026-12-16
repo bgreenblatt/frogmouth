@@ -111,14 +111,15 @@ frogmouth gh textualize/textual
 This also works with the address bar in the app.
 See the help (<kbd>F1</kbd>) in the app for details.
 
-### In-Document Search (Fork Addition)
+### In-Document Search & Reload (Fork Additions)
 
-This fork adds keyboard-driven text search within the active Markdown document:
+This fork adds keyboard-driven text search and scroll-preserving reload within the active Markdown document:
 
 - `/` — Open the in-document search dialog
 - `n` — Jump to the next matching block
 - `p` — Jump to the previous matching block
 - `:` — Focus the address bar (omnibox)
+- `Ctrl+R` — Reload the current document while preserving scroll position
 
 ## Follow this project
 

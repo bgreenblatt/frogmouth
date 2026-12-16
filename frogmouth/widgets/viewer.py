@@ -176,8 +176,9 @@ class Viewer(VerticalScroll, can_focus=True, can_focus_children=True):
             location: The location that has been loaded.
             remember: Should we remember the location in the history?
         """
-        # We've loaded something fresh, ensure we're at the top.
-        self.scroll_home(animate=False)
+        if getattr(self, "_pending_scroll_y", None) is None:
+            # We've loaded something fresh, ensure we're at the top.
+            self.scroll_home(animate=False)
         # If we've made it in here we are viewing an actual location.
         self.viewing_location = True
         # Remember the location in the history if we're supposed to.
@@ -269,9 +270,17 @@ class Viewer(VerticalScroll, can_focus=True, can_focus_children=True):
         else:
             raise ValueError("Unknown location type passed to the Markdown viewer")
 
+    def watch_max_scroll_y(self, max_scroll_y: float) -> None:
+        """Restore saved scroll position as soon as reloaded content has height."""
+        pending_y = getattr(self, "_pending_scroll_y", None)
+        if pending_y is not None and max_scroll_y > 0:
+            self._pending_scroll_y = None
+            self.scroll_to(y=pending_y, animate=False)
+
     def reload(self) -> None:
-        """Reload the current location."""
+        """Reload the current location while preserving scroll position."""
         if self.location is not None:
+            self._pending_scroll_y = self.scroll_y
             self.visit(self.location, False)
 
     def show(self, content: str) -> None:

@@ -26,7 +26,10 @@ Welcome to {APPLICATION_TITLE} Help!
 
 | Key | Command |
 | -- | -- |
-| `/` | Focus the address bar (`ctrl+u` to clear address bar) |
+| `:` | Focus the address bar (`ctrl+u` to clear address bar) |
+| `/` | Search text in the current document |
+| `n` | Jump to the next search match |
+| `p` | Jump to the previous search match |
 | `Escape` | Return to address bar / clear address bar / quit |
 | `Ctrl+n` | Show/hide the navigation |
 | `Ctrl+b` | Show the bookmarks |
@@ -41,7 +44,7 @@ Welcome to {APPLICATION_TITLE} Help!
 | Key | Command |
 | -- | -- |
 | `Ctrl+d` | Add the current document to the bookmarks |
-| `Ctrl+r` | Reload the current document |
+| `Ctrl+r` | Reload the current document (preserving scroll position) |
 | `Ctrl+q` | Quit the application |
 | `F1` | This help |
 | `F2` | Details about {APPLICATION_TITLE} |
@@ -49,7 +52,7 @@ Welcome to {APPLICATION_TITLE} Help!
 
 ## Commands
 
-Press `/` or click the address bar, then enter any of the following commands:
+Press `:` or click the address bar, then enter any of the following commands:
 
 | Command | Aliases | Arguments | Command |
 | -- | -- | -- | -- |

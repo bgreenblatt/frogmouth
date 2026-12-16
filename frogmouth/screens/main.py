@@ -555,6 +555,8 @@ class Main(Screen[None]):  # pylint:disable=too-many-public-methods
 
     def action_reload(self) -> None:
         """Reload the current document."""
+        self._search_matches = []
+        self._match_index = -1
         self.query_one(Viewer).reload()
 
     def action_toggle_search(self) -> None:
